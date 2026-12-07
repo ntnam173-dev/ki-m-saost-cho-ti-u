@@ -1,0 +1,6 @@
+{
+  "name": "Quỹ Gia Đình",
+  "description": "Ứng dụng quản lý và kiểm soát chi tiêu trong gia đình theo thời gian thực.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

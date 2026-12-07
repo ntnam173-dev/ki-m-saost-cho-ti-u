@@ -1,0 +1,285 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and active family reference.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name."
+        },
+        "email": {
+          "type": "string",
+          "description": "User email address (optional PII, owner-only access)."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Profile photo URL (optional)."
+        },
+        "activeFamilyId": {
+          "type": "string",
+          "description": "Currently selected family workspace ID (optional)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "Family": {
+      "title": "Family",
+      "description": "Shared family budget workspace.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the family creator/owner."
+        },
+        "name": {
+          "type": "string",
+          "description": "Family display name."
+        },
+        "inviteCode": {
+          "type": "string",
+          "description": "6-character uppercase alphanumeric invite code."
+        },
+        "monthlyBudget": {
+          "type": "integer",
+          "description": "Monthly family spending budget in VND."
+        },
+        "memberUids": {
+          "type": "array",
+          "description": "Bounded list (max 15) of member UIDs."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["ownerId", "name", "inviteCode", "monthlyBudget", "memberUids", "createdAt", "updatedAt"]
+    },
+    "FamilyInvite": {
+      "title": "FamilyInvite",
+      "description": "Direct lookup record keyed by 6-character inviteCode to join a family.",
+      "type": "object",
+      "properties": {
+        "familyId": {
+          "type": "string",
+          "description": "Target family document ID."
+        },
+        "familyName": {
+          "type": "string",
+          "description": "Display name of the family."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the family owner."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["familyId", "familyName", "ownerId", "createdAt", "updatedAt"]
+    },
+    "FamilyMember": {
+      "title": "FamilyMember",
+      "description": "Profile and role of a member inside a family.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID of the member."
+        },
+        "familyId": {
+          "type": "string",
+          "description": "Parent family ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Member display name."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Member photo URL (optional)."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["OWNER", "MEMBER"],
+          "description": "Role within the family."
+        },
+        "memberUids": {
+          "type": "array",
+          "description": "Denormalized member UIDs for local rule evaluation."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["userId", "familyId", "displayName", "role", "memberUids", "createdAt", "updatedAt"]
+    },
+    "CategoryBudget": {
+      "title": "CategoryBudget",
+      "description": "Monthly spending limit for a specific expense category.",
+      "type": "object",
+      "properties": {
+        "familyId": {
+          "type": "string",
+          "description": "Parent family ID."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of creator."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["FOOD", "HOUSING", "UTILITIES", "TRANSPORT", "EDUCATION", "HEALTH", "SHOPPING", "ENTERTAINMENT", "OTHER"],
+          "description": "Expense category identifier."
+        },
+        "limitAmount": {
+          "type": "integer",
+          "description": "Monthly limit in VND."
+        },
+        "memberUids": {
+          "type": "array",
+          "description": "Denormalized member UIDs for local rule evaluation."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["familyId", "ownerId", "category", "limitAmount", "memberUids", "createdAt", "updatedAt"]
+    },
+    "ExpenseTransaction": {
+      "title": "ExpenseTransaction",
+      "description": "A family expense or income transaction.",
+      "type": "object",
+      "properties": {
+        "familyId": {
+          "type": "string",
+          "description": "Parent family ID."
+        },
+        "userId": {
+          "type": "string",
+          "description": "UID of the member who logged this transaction."
+        },
+        "memberName": {
+          "type": "string",
+          "description": "Display name of the member who logged it."
+        },
+        "memberPhotoUrl": {
+          "type": "string",
+          "description": "Avatar URL of the member (optional)."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["EXPENSE", "INCOME"],
+          "description": "Transaction type."
+        },
+        "amount": {
+          "type": "integer",
+          "description": "Amount in VND (> 0)."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category enum key matching transaction type."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short transaction title."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional note."
+        },
+        "spentAtMillis": {
+          "type": "integer",
+          "description": "Transaction date in epoch milliseconds."
+        },
+        "monthKey": {
+          "type": "string",
+          "description": "Year-month string (YYYY-MM)."
+        },
+        "memberUids": {
+          "type": "array",
+          "description": "Denormalized member UIDs for local rule evaluation."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["familyId", "userId", "memberName", "type", "amount", "category", "title", "spentAtMillis", "monthKey", "memberUids", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and active family pointer."
+    },
+    "/families/{familyId}": {
+      "schema": { "$ref": "#/entities/Family" },
+      "description": "Shared family workspace documents."
+    },
+    "/familyInvites/{inviteCode}": {
+      "schema": { "$ref": "#/entities/FamilyInvite" },
+      "description": "Invite code lookup records for joining a family."
+    },
+    "/families/{familyId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/FamilyMember" },
+      "description": "Family member profiles and roles."
+    },
+    "/families/{familyId}/categoryBudgets/{categoryId}": {
+      "schema": { "$ref": "#/entities/CategoryBudget" },
+      "description": "Monthly spending limits per category."
+    },
+    "/families/{familyId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/ExpenseTransaction" },
+      "description": "Family expense and income transactions."
+    }
+  }
+}
